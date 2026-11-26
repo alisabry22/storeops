@@ -39,7 +39,8 @@ export const metadata: Metadata = {
     "google play bulk pricing",
     "app pricing rollback",
     "regional app pricing",
-    "indie ios developer tools",
+    "monthly yearly subscription pricing",
+    "app store google play pricing sync",
   ],
   alternates: { canonical: "/" },
   openGraph: {

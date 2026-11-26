@@ -48,6 +48,8 @@ export function PaywallModal({
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const showLifetimeDiscount =
+    !!LIFETIME_FULL_PRICE && LIFETIME_FULL_PRICE !== LIFETIME_PRICE;
 
   // Esc closes; focus the input on open so keyboard users can paste immediately
   useEffect(() => {
@@ -136,7 +138,7 @@ export function PaywallModal({
               StoreOps Pro activated
             </p>
             <p className="text-sm text-zinc-400 mt-1">
-              Every apply is now unlocked. Go save some time.
+              Verified writes, snapshots, and rollback are now unlocked across both stores.
             </p>
           </div>
         ) : (
@@ -144,53 +146,53 @@ export function PaywallModal({
             {pending ? (
               <>
                 <h2 className="text-lg font-bold mb-1">
-                  <span className="text-emerald-400">{pending.count} {pending.unit}</span>,
-                  one click away
+                  Apply <span className="text-emerald-400">{pending.count} {pending.unit}</span> safely
                 </h2>
                 <div className="mb-4 rounded-md border border-zinc-800 bg-zinc-950/60 px-3 py-2.5 text-sm">
                   <div className="flex justify-between text-zinc-400">
-                    <span>By hand in App Store Connect</span>
+                    <span>Manual console work</span>
                     <span className="font-mono text-zinc-300">
-                      ~{pending.manualMinutes} min
+                      ~{pending.manualMinutes} min · no undo
                     </span>
                   </div>
                   <div className="flex justify-between text-zinc-400 mt-1">
                     <span>With StoreOps Pro</span>
-                    <span className="font-mono text-emerald-400">1 click</span>
+                    <span className="font-mono text-emerald-400">1 verified apply</span>
                   </div>
                 </div>
                 <p className="text-sm text-zinc-400 mb-4">
-                  Your preview is ready and nothing has been sent to Apple.
-                  Pro unlocks the apply — this one and every one after it,
-                  with a snapshot saved first so you can always roll back.
+                  Nothing has been sent to the store yet. Pro saves a full
+                  snapshot first, caps territory shifts, and verifies live
+                  store values after applying.
                 </p>
               </>
             ) : (
               <>
                 <h2 className="text-lg font-bold mb-1">
-                  Unlock applies with{" "}
+                  Ship live pricing safely with{" "}
                   <span className="text-emerald-400">StoreOps Pro</span>
                 </h2>
                 <p className="text-sm text-zinc-400 mb-3">
-                  Free covers browsing, previews, and exports. Pro unlocks writing to both stores.
+                  Audit and preview both stores for free. Pro executes verified
+                  writes with movement caps, snapshots, and rollback.
                 </p>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mb-5">
                   <div>
                     <p className="text-zinc-500 font-medium mb-1">Free</p>
                     <ul className="text-zinc-400 space-y-1">
-                      <li>✓ Browse apps &amp; prices</li>
-                      <li>✓ Preview changes (dry run)</li>
-                      <li>✓ Export CSV</li>
-                      <li>✓ AI reprice suggestions</li>
+                      <li>✓ Audit Apple &amp; Google prices</li>
+                      <li>✓ Preview monthly + yearly diffs</li>
+                      <li>✓ Export auditable CSVs</li>
+                      <li>✓ AI policy suggestions</li>
                     </ul>
                   </div>
                   <div>
                     <p className="text-emerald-400 font-medium mb-1">Pro</p>
                     <ul className="text-zinc-300 space-y-1">
-                      <li>✓ Apply pricing changes</li>
-                      <li>✓ Apply metadata changes</li>
-                      <li>✓ Subscription repricing</li>
-                      <li>✓ Snapshots &amp; rollback</li>
+                      <li>✓ Verified writes to both stores</li>
+                      <li>✓ Linked subscription repricing</li>
+                      <li>✓ Pre-write snapshots &amp; recovery</li>
+                      <li>✓ Bulk localized metadata</li>
                     </ul>
                   </div>
                 </div>
@@ -206,8 +208,14 @@ export function PaywallModal({
                   className="btn-glow block w-full text-center rounded-md bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition"
                 >
                   Lifetime —{" "}
-                  <span className="line-through opacity-60 font-normal">{LIFETIME_FULL_PRICE}</span>{" "}
-                  {LIFETIME_PRICE} once, own it forever
+                  {showLifetimeDiscount && (
+                    <>
+                      <span className="line-through opacity-60 font-normal">
+                        {LIFETIME_FULL_PRICE}
+                      </span>{" "}
+                    </>
+                  )}
+                  {LIFETIME_PRICE} once · every app you ship
                 </a>
                 <a
                   href={yearlyUrl}
@@ -215,7 +223,7 @@ export function PaywallModal({
                   rel="noopener noreferrer"
                   className="block w-full text-center rounded-md border border-emerald-800 px-4 py-2.5 text-sm font-semibold text-emerald-400 hover:border-emerald-500 transition"
                 >
-                  Yearly — {YEARLY_PRICE}/yr
+                  Yearly — {YEARLY_PRICE}/yr · cancel anytime
                 </a>
               </div>
             ) : (
@@ -229,7 +237,7 @@ export function PaywallModal({
               </a>
             )}
             <p className="text-center text-xs text-zinc-500 mb-4">
-              Cancel anytime
+              Instant license key · works across Apple &amp; Google
             </p>
 
             <div className="border-t border-zinc-800 pt-4">

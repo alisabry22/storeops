@@ -4,6 +4,6 @@ export const SITE_URL =
 
 export const SITE_NAME = "StoreOps";
 export const SITE_TITLE =
-  "StoreOps — Verified App Store & Google Play Pricing Operations";
+  "StoreOps — Reprice 175 Countries Without Breaking Live Subscriptions";
 export const SITE_DESCRIPTION =
-  "Preview, apply, verify, and recover worldwide App Store and Google Play pricing without editing storefronts one by one. Includes subscriptions, IAPs, metadata, and controlled regional policies.";
+  "App Store Connect and Google Play have no diff preview, no movement caps, and no undo. StoreOps prices monthly and yearly plans together across both stores with pre-write snapshots and live verification.";
