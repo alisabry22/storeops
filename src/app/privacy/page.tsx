@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Privacy Policy", description: DESCRIPTION, url: `${SITE_URL}/privacy`, images: SHARE_IMAGES },
 };
 
-const LAST_UPDATED = "July 11, 2026";
+const LAST_UPDATED = "December 24, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
             <li>Clerk — authentication (email, sign-in)</li>
             <li>Lemon Squeezy — payments, invoices, tax (merchant of record)</li>
             <li>Neon — database hosting (plan, snapshots)</li>
-            <li>Vercel — application hosting and anonymous analytics</li>
+            <li>Application hosting — StoreOps runs on a server we operate ourselves</li>
           </ul>
         </section>
 
