@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SHARE_IMAGES, SITE_URL } from "@/lib/site";
+
+const DESCRIPTION =
+  "How StoreOps handles your data: store keys stay in your browser, what we keep (email, plan, price backups), and who processes it for us.";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description:
-    "What StoreOps collects, what it never collects, and where your data lives.",
+  description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/privacy` },
-  robots: { index: true, follow: true },
+  openGraph: { title: "Privacy Policy", description: DESCRIPTION, url: `${SITE_URL}/privacy`, images: SHARE_IMAGES },
 };
 
 const LAST_UPDATED = "July 11, 2026";
 
 export default function PrivacyPage() {
   return (
-    <main id="main-content" className="max-w-2xl mx-auto px-6 py-14">
+    <>
+    <main id="main-content" className="w-full max-w-2xl mx-auto px-6 py-14">
       <Link
         href="/"
         className="text-sm text-emerald-400 hover:text-emerald-300 mb-8 inline-block"
@@ -123,5 +127,7 @@ export default function PrivacyPage() {
         </section>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

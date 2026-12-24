@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  async redirects() {
+    // Merged landing pages: the old URL answered the same search as the new one.
+    return [
+      { source: "/bulk-pricing", destination: "/app-store-connect-pricing", permanent: true },
+      { source: "/play-console-pricing", destination: "/google-play-bulk-pricing", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

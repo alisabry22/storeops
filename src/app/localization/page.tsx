@@ -1,66 +1,58 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { PublicPageFrame, TextLink } from "@/components/PublicPageFrame";
+import { pageMetadata } from "@/lib/public-pages";
 
-export const metadata: Metadata = {
-  title: "App Store Localization Tool — Manage All 40 Languages in One View",
-  description:
-    "Manage App Store localizations across all 40 supported languages without clicking through App Store Connect. Bulk edit descriptions, keywords, and promotional text for every locale at once.",
-  alternates: { canonical: `${SITE_URL}/localization` },
-  openGraph: {
-    title: "App Store Localization Tool — Manage All 40 Languages in One View",
-    description:
-      "Stop editing App Store localizations one language at a time. StoreOps shows all 40 locales in one table.",
-    url: `${SITE_URL}/localization`,
-  },
-};
+const PATH = "/localization";
 
+export const metadata = pageMetadata(PATH);
+
+/** Apple's list, in its order. Source linked on the page. */
 const LOCALES = [
-  "English (US)", "English (UK)", "English (Australia)", "French", "German",
-  "Spanish", "Spanish (Mexico)", "Italian", "Portuguese (Brazil)", "Portuguese (Portugal)",
-  "Dutch", "Russian", "Japanese", "Korean", "Chinese (Simplified)",
-  "Chinese (Traditional)", "Arabic", "Turkish", "Swedish", "Danish",
-  "Norwegian", "Finnish", "Polish", "Czech", "Hungarian",
-  "Romanian", "Greek", "Hebrew", "Thai", "Indonesian",
-  "Malay", "Vietnamese", "Ukrainian", "Croatian", "Slovak",
-  "Catalan", "Hindi", "Bengali", "Tamil", "Kazakh",
+  "Arabic", "Bangla", "Catalan", "Chinese (Simplified)", "Chinese (Traditional)",
+  "Croatian", "Czech", "Danish", "Dutch", "English (Australia)",
+  "English (Canada)", "English (U.K.)", "English (U.S.)", "Finnish", "French",
+  "French (Canada)", "German", "Greek", "Gujarati", "Hebrew",
+  "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese",
+  "Kannada", "Korean", "Malay", "Malayalam", "Marathi",
+  "Norwegian", "Odia", "Polish", "Portuguese (Brazil)", "Portuguese (Portugal)",
+  "Punjabi", "Romanian", "Russian", "Slovak", "Slovenian",
+  "Spanish (Mexico)", "Spanish (Spain)", "Swedish", "Tamil", "Telugu",
+  "Thai", "Turkish", "Ukrainian", "Urdu", "Vietnamese",
+];
+
+const FIELDS = [
+  { field: "Description", detail: "Up to 4,000 characters of plain text." },
+  { field: "Keywords", detail: "Up to 100 bytes for each language." },
+  { field: "Promotional text", detail: "Up to 170 characters. Apple lets you change it without a new version." },
+  { field: "What's New", detail: "Up to 4,000 characters of release notes." },
 ];
 
 export default function LocalizationPage() {
   return (
-    <main id="main-content" className="max-w-3xl mx-auto px-6 py-16">
-      <Link href="/" className="text-sm text-emerald-400 hover:text-emerald-300 mb-8 inline-block">
-        ← StoreOps
-      </Link>
-
+    <PublicPageFrame path={PATH}>
       <h1 className="text-4xl font-bold tracking-tight leading-tight mb-4">
-        App Store Localization Tool
+        App Store localization in all 50 languages
       </h1>
       <p className="text-lg text-zinc-400 leading-relaxed mb-10">
-        App Store Connect handles one locale at a time. StoreOps loads all 40 at once so you
-        can manage every language in a single screen — no tab-switching, no copy-pasting.
+        Apple supports 50 languages for App Store listings. StoreOps shows every language your
+        app has on one screen, so you can compare, translate, and update them together.
       </p>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Why localization matters for revenue</h2>
-        <p className="text-zinc-400 leading-relaxed mb-4">
-          Apps with localized metadata rank better in non-English App Stores. Apple&apos;s search
-          algorithm uses your keywords and description for each storefront independently —
-          English keywords don&apos;t help you rank in Japan or Germany.
-        </p>
+        <h2 className="text-2xl font-bold mb-4">Which language does each customer see?</h2>
         <p className="text-zinc-400 leading-relaxed">
-          Most indie developers ship English-only because managing 40 locales in App Store
-          Connect is too painful to be worth it. StoreOps removes that friction. With AI
-          repricing for metadata, localizing your app becomes a one-afternoon job instead of
-          a week-long project.
+          Each App Store country has a default language, and many have more. Egypt, for example, can
+          show listings in Arabic. What a customer sees depends on their country, their device
+          language, the languages you added, and your primary language.{" "}
+          <TextLink href="https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/">
+            Apple&apos;s localization table
+          </TextLink>{" "}
+          lists the languages for every country.
         </p>
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Supported App Store locales</h2>
-        <p className="text-zinc-400 mb-5 text-sm">
-          StoreOps loads and edits all {LOCALES.length}+ App Store localizations:
-        </p>
+        <h2 className="text-2xl font-bold mb-4">The 50 App Store languages</h2>
         <div className="flex flex-wrap gap-2">
           {LOCALES.map((l) => (
             <span
@@ -74,36 +66,40 @@ export default function LocalizationPage() {
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-6">What you can edit per locale</h2>
+        <h2 className="text-2xl font-bold mb-6">What you can translate in StoreOps</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {[
-            { field: "Description", detail: "Up to 4,000 characters. The main sales pitch for each market." },
-            { field: "Keywords", detail: "Up to 100 characters. Critical for App Store search ranking per country." },
-            { field: "Promotional Text", detail: "170 characters. Editable any time without a new app version." },
-            { field: "What's New", detail: "Release notes per locale. Update once, apply to all languages." },
-            { field: "App Name", detail: "Up to 30 characters. Can differ by locale for better local branding." },
-            { field: "Subtitle", detail: "Up to 30 characters. Appears below the name in search results." },
-          ].map((f) => (
+          {FIELDS.map((f) => (
             <div key={f.field} className="rounded-lg border border-zinc-800 p-4">
               <p className="font-semibold text-zinc-200 mb-1">{f.field}</p>
               <p className="text-sm text-zinc-400">{f.detail}</p>
             </div>
           ))}
         </div>
+        <p className="mt-4 text-zinc-400 leading-relaxed">
+          Change the app name, subtitle, and screenshots in App Store Connect. Add a new language
+          there first too, then edit it here. For the editing steps, see the{" "}
+          <TextLink href="/metadata-tool">App Store metadata editor</TextLink>. StoreOps does not
+          translate the text for you.
+        </p>
+        <p className="mt-4 text-zinc-400 leading-relaxed">
+          Entering a new market? Local text and local prices work together. See{" "}
+          <TextLink href="/app-store-connect-pricing">App Store Connect pricing</TextLink> and{" "}
+          <TextLink href="/google-play-bulk-pricing">Google Play pricing by country</TextLink>.
+        </p>
       </section>
 
       <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-6 text-center">
-        <p className="font-semibold text-lg mb-2">Manage all your locales in one place</p>
+        <p className="font-semibold text-lg mb-2">See all your App Store languages together</p>
         <p className="text-sm text-zinc-400 mb-5">
-          Free to connect and view all localizations. No account required.
+          Connecting and viewing are free with a StoreOps account.
         </p>
         <Link
           href="/connect"
           className="inline-block rounded-md bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition"
         >
-          Try StoreOps free →
+          Connect App Store Connect
         </Link>
       </div>
-    </main>
+    </PublicPageFrame>
   );
 }

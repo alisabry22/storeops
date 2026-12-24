@@ -1,19 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { PublicPageFrame, TextLink } from "@/components/PublicPageFrame";
+import { pageMetadata } from "@/lib/public-pages";
 
-export const metadata: Metadata = {
-  title: "App Store Connect API Tool — Use the ASC API Without Writing Code",
-  description:
-    "StoreOps is a no-code App Store Connect API client for indie developers. Manage metadata, pricing, subscriptions, and IAPs via the ASC API — no scripts, no CI, no setup.",
-  alternates: { canonical: `${SITE_URL}/asc-api` },
-  openGraph: {
-    title: "App Store Connect API Tool — Use the ASC API Without Writing Code",
-    description:
-      "Use the App Store Connect API to manage your apps without writing code. StoreOps is a browser-based ASC API client for indie developers.",
-    url: `${SITE_URL}/asc-api`,
-  },
-};
+const PATH = "/asc-api";
+
+export const metadata = pageMetadata(PATH);
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -24,7 +15,7 @@ const faqSchema = {
       name: "What is the App Store Connect API?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "The App Store Connect API is Apple's REST API for automating app management tasks. It covers metadata, pricing, subscriptions, in-app purchases, TestFlight, and more. It requires a private key (.p8) from App Store Connect → Users and Access → Integrations.",
+        text: "The App Store Connect API is Apple's REST API for automating app management tasks. It covers listing text, prices, subscriptions, in-app purchases, TestFlight, and more. You need a private key (.p8) from App Store Connect, under Users and Access, then Integrations.",
       },
     },
     {
@@ -32,15 +23,15 @@ const faqSchema = {
       name: "Do I need to write code to use the App Store Connect API?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Not with StoreOps. StoreOps is a browser-based interface that talks to the ASC API on your behalf. You provide your credentials once and get a full UI for pricing, metadata, subscriptions, and IAPs — no scripts or setup required.",
+        text: "Not with StoreOps. StoreOps runs in your browser and calls the API for you. You add your key once, then work with prices, listing text, subscriptions, and in-app purchases on normal screens. For anything StoreOps does not cover, such as TestFlight, you still need App Store Connect or your own script.",
       },
     },
     {
       "@type": "Question",
-      name: "Is the App Store Connect API free?",
+      name: "Is StoreOps free?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes. The ASC API itself is free for any Apple Developer Program member. StoreOps is free to connect and preview; applying changes requires a Pro license.",
+        text: "Connecting and previewing are free. Applying changes on storeops.dev needs a paid plan. You can also run the open-source Community edition on your own server for free.",
       },
     },
   ],
@@ -49,56 +40,53 @@ const faqSchema = {
 const API_AREAS = [
   {
     endpoint: "Apps & Versions",
-    description: "Read app info, manage version state, edit version localizations and app info.",
+    description: "Read your apps and versions, and edit the listing text of an editable version in every language.",
   },
   {
     endpoint: "App Pricing",
-    description: "Set and update app prices across all 175 territories with the price schedule API.",
+    description: "Set the app download price for each country.",
   },
   {
     endpoint: "Subscriptions",
-    description: "Manage subscription groups, products, and per-territory pricing via subscriptionPrices.",
+    description: "Read subscription groups and plans, and change the price for each country.",
   },
   {
     endpoint: "In-App Purchases",
-    description: "List IAPs, read and set price schedules for consumables, non-consumables, and lifetime purchases.",
+    description: "List your in-app purchases and change the price for each country.",
   },
   {
     endpoint: "Territories",
-    description: "Fetch all 175 App Store storefronts with their currencies for pricing and reporting.",
+    description: "Load the App Store countries and their currencies.",
   },
 ];
 
 export default function AscApiPage() {
   return (
-    <main id="main-content" className="max-w-3xl mx-auto px-6 py-16">
+    <PublicPageFrame path={PATH}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <Link href="/" className="text-sm text-emerald-400 hover:text-emerald-300 mb-8 inline-block">
-        ← StoreOps
-      </Link>
-
       <h1 className="text-4xl font-bold tracking-tight leading-tight mb-4">
-        App Store Connect API Tool
+        App Store Connect API tool, no code needed
       </h1>
       <p className="text-lg text-zinc-400 leading-relaxed mb-10">
-        The App Store Connect API lets you automate everything you do in App Store Connect.
-        StoreOps wraps it in a browser interface so you get the power of the API without
-        writing a single line of code.
+        Apple&apos;s App Store Connect API can change prices, subscriptions, and listing text in
+        bulk, but it expects you to write code. StoreOps puts those parts of the API behind
+        normal screens in your browser.
       </p>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">What the ASC API can do</h2>
+        <h2 className="text-2xl font-bold mb-4">What StoreOps does with the App Store Connect API</h2>
         <p className="text-zinc-400 leading-relaxed mb-6">
-          Apple&apos;s App Store Connect API covers every major management task — metadata, pricing,
-          subscriptions, TestFlight, and more. It uses JWT authentication with a private key
-          (.p8) from your App Store Connect account. Every request is rate-limited to roughly
-          3,500 per hour, which StoreOps handles automatically with queuing and retry.
+          The API signs in with a private key (.p8) from your account. Apple limits how many
+          requests each key can make: its documentation shows{" "}
+          <TextLink href="https://developer.apple.com/documentation/appstoreconnectapi/identifying-rate-limits">3,500 an hour</TextLink>{" "}
+          as an example and says the real limit can vary. StoreOps queues requests and retries when
+          Apple asks it to slow down.
         </p>
-        <div className="rounded-xl border border-zinc-800 overflow-hidden">
+        <div className="rounded-xl border border-zinc-800 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-zinc-900">
               <tr className="text-left text-zinc-400">
@@ -109,7 +97,7 @@ export default function AscApiPage() {
             <tbody>
               {API_AREAS.map((a, i) => (
                 <tr key={a.endpoint} className={i > 0 ? "border-t border-zinc-800/60" : ""}>
-                  <td className="px-4 py-3 font-medium text-zinc-200 whitespace-nowrap">{a.endpoint}</td>
+                  <td className="px-4 py-3 font-medium text-zinc-200">{a.endpoint}</td>
                   <td className="px-4 py-3 text-zinc-400">{a.description}</td>
                 </tr>
               ))}
@@ -119,25 +107,34 @@ export default function AscApiPage() {
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Security: how StoreOps handles your key</h2>
+        <h2 className="text-2xl font-bold mb-4">How StoreOps handles your key</h2>
         <p className="text-zinc-400 leading-relaxed mb-4">
-          The ASC API requires a private key (.p8 file) that has full access to your App Store
-          Connect account. Sharing or leaking this key is catastrophic. StoreOps was designed
-          from the ground up to never store it:
+          A .p8 key can change your live app, and what it can do depends on the role you give it.
+          StoreOps needs the App Manager role. The key itself is never sent to StoreOps:
         </p>
         <ul className="space-y-3 text-sm text-zinc-400">
           <li className="flex gap-3">
-            <span className="text-emerald-400 mt-0.5">▸</span>
-            <span>Your .p8 is imported as a <strong className="text-zinc-200">non-extractable WebCrypto key</strong> stored only in your browser&apos;s IndexedDB. It can sign tokens but cannot be read back.</span>
+            <span aria-hidden="true" className="text-emerald-400 mt-0.5">▸</span>
+            <span>Your .p8 is stored <strong className="text-zinc-200">only in your browser</strong>, as a key that can sign requests but cannot be read back.</span>
           </li>
           <li className="flex gap-3">
-            <span className="text-emerald-400 mt-0.5">▸</span>
-            <span>Signing happens <strong className="text-zinc-200">locally in your browser</strong>. Only short-lived JWT tokens (20-minute expiry) are sent to StoreOps&apos;s proxy server.</span>
+            <span aria-hidden="true" className="text-emerald-400 mt-0.5">▸</span>
+            <span>Your browser signs <strong className="text-zinc-200">short-lived access tokens</strong>. Only those tokens pass through the StoreOps server.</span>
           </li>
           <li className="flex gap-3">
-            <span className="text-emerald-400 mt-0.5">▸</span>
-            <span>The proxy exists only because <strong className="text-zinc-200">Apple blocks CORS from browsers</strong>. It forwards requests and never stores credentials or responses.</span>
+            <span aria-hidden="true" className="text-emerald-400 mt-0.5">▸</span>
+            <span>The server is needed because <strong className="text-zinc-200">Apple does not accept requests straight from a browser</strong>. It passes them on and does not store your key or Apple&apos;s responses.</span>
           </li>
+        </ul>
+      </section>
+
+      <section className="mb-12">
+        <h2 className="text-2xl font-bold mb-4">Common jobs</h2>
+        <ul className="space-y-3 text-zinc-400 leading-relaxed list-disc pl-5">
+          <li><TextLink href="/app-store-connect-pricing">Change App Store prices by country</TextLink></li>
+          <li><TextLink href="/subscription-pricing">Change a subscription price without surprising subscribers</TextLink></li>
+          <li><TextLink href="/metadata-tool">Edit listing text in every language</TextLink></li>
+          <li><TextLink href="/asc-automation">Decide between fastlane and StoreOps</TextLink></li>
         </ul>
       </section>
 
@@ -154,17 +151,17 @@ export default function AscApiPage() {
       </section>
 
       <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-6 text-center">
-        <p className="font-semibold text-lg mb-2">Use the ASC API without writing code</p>
+        <p className="font-semibold text-lg mb-2">Use the App Store Connect API without code</p>
         <p className="text-sm text-zinc-400 mb-5">
-          Connect your key and start managing your apps in minutes. Free to try.
+          Connecting and previewing are free with a StoreOps account.
         </p>
         <Link
           href="/connect"
           className="inline-block rounded-md bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition"
         >
-          Try StoreOps free →
+          Connect App Store Connect
         </Link>
       </div>
-    </main>
+    </PublicPageFrame>
   );
 }

@@ -1,19 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { PublicPageFrame, TextLink } from "@/components/PublicPageFrame";
+import { pageMetadata } from "@/lib/public-pages";
 
-export const metadata: Metadata = {
-  title: "Cross-Platform App Pricing — App Store + Google Play in One Tool",
-  description:
-    "Keep iOS and Android prices consistent worldwide with controlled policies, diff previews, Apple corrective restores, and reusable Google Play pricing snapshots.",
-  alternates: { canonical: `${SITE_URL}/cross-platform-app-pricing` },
-  openGraph: {
-    title: "Cross-Platform App Pricing — App Store + Google Play in One Tool",
-    description:
-      "Keep iOS and Android prices consistent worldwide with one AI-assisted workflow.",
-    url: `${SITE_URL}/cross-platform-app-pricing`,
-  },
-};
+const PATH = "/cross-platform-app-pricing";
+
+export const metadata = pageMetadata(PATH);
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -24,7 +15,7 @@ const faqSchema = {
       name: "How do I keep App Store and Google Play prices in sync?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Export your current prices from both stores as CSV in StoreOps, run the same AI pricing strategy on each, and apply the results back. Apple prices snap to the nearest valid price tier; Google prices apply exactly. The result is consistent worldwide pricing across both platforms.",
+        text: "Use the same US price and pricing goal for the matching product in each store, then review the local prices before applying. Prices will be close, not identical: Apple only accepts its own price points, and Google converts and rounds prices its own way.",
       },
     },
     {
@@ -32,7 +23,7 @@ const faqSchema = {
       name: "Why are my iOS and Android prices different per country?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "The stores drift apart because Apple uses fixed price tiers while Google allows free-form prices, and each store auto-converts from your base price at different times with different exchange rates. Without periodic review, the same app can cost meaningfully more on one platform in some countries.",
+        text: "Each store converts your price on its own. Apple updates automatic app and in-app purchase prices from time to time, while Google converts once, on the day you set the price. Apple also limits you to its price points. Over time the same product can cost more on one store than the other.",
       },
     },
     {
@@ -40,32 +31,34 @@ const faqSchema = {
       name: "Do Flutter and React Native apps need cross-platform price management?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Cross-platform apps ship identical features on both stores, so price differences are hard to justify to users and complicate revenue analysis. A single repricing workflow across both stores keeps positioning consistent and saves doing every pricing exercise twice.",
+        text: "The framework does not matter, but the problem is common for them because the same app ships to both stores. Reviewing both prices together saves doing the same work twice.",
       },
     },
   ],
 };
 
+const DIFFERENCES = [
+  ["Allowed prices", "Up to 800 Apple price points by default", "Any price in the country's range, in Google's local format"],
+  ["Exchange rates", "Apple updates automatic app and in-app purchase prices, not subscriptions", "Converted once, on the day you set the price"],
+  ["Subscription increase", "Keep the old price for current subscribers, or apply it with notice or consent", "Current subscribers keep the old price until you move them"],
+  ["Subscription decrease", "Always reaches current subscribers", "Reaches current subscribers only when you move them"],
+];
+
 export default function CrossPlatformPricingPage() {
   return (
-    <main id="main-content" className="max-w-3xl mx-auto px-6 py-16">
+    <PublicPageFrame path={PATH}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <Link href="/" className="text-sm text-emerald-400 hover:text-emerald-300 mb-8 inline-block">
-        ← StoreOps
-      </Link>
-
       <h1 className="text-4xl font-bold tracking-tight leading-tight mb-4">
-        One Pricing Strategy. Both Stores.
+        Keep App Store and Google Play prices in line
       </h1>
       <p className="text-lg text-zinc-400 leading-relaxed mb-10">
-        If you ship with Flutter, React Native, or two native codebases, your
-        pricing lives in two consoles that never talk to each other. StoreOps
-        manages App Store Connect and Google Play with the same workflow — so
-        one repricing decision lands everywhere.
+        Your iOS and Android prices live in two consoles that do not share prices.
+        StoreOps uses the same pricing goals and review steps for both, so you can make one
+        pricing decision and carry it to each store.
       </p>
 
       <section className="mb-12">
@@ -73,19 +66,19 @@ export default function CrossPlatformPricingPage() {
         <ol className="space-y-4">
           {[
             {
-              step: "Export both stores",
+              step: "Load the current prices",
               detail:
-                "Current prices for every App Store territory (175) and Play region — two CSVs, same format.",
+                "See live prices for the App Store and for Google Play. You can export each as a CSV to compare them side by side.",
             },
             {
-              step: "One controlled strategy for both",
+              step: "Use one pricing goal for both",
               detail:
-                "Pick a bounded policy for each product. Apple and Google use their own official baselines while StoreOps keeps the market intent consistent.",
+                "Pick the same US price and goal for the matching product in each store. Each store works out its own local starting price, and StoreOps adjusts it by market.",
             },
             {
-              step: "Apply with previews on both sides",
+              step: "Review and apply each store",
               detail:
-                "Apple prices snap to official points and corrective changes follow Apple’s schedule. Google prices are verified after apply and can return to a saved current storefront grid.",
+                "You apply the stores one at a time. StoreOps backs up the old prices first and reads the live prices again afterwards.",
             },
           ].map((s, i) => (
             <li key={s.step} className="flex gap-4">
@@ -102,12 +95,41 @@ export default function CrossPlatformPricingPage() {
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Same privacy model on both stores</h2>
+        <h2 className="text-2xl font-bold mb-4">Where the two stores differ</h2>
+        <div className="rounded-xl border border-zinc-800 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-zinc-900">
+              <tr className="text-left text-zinc-400">
+                <th scope="col" className="px-3 py-3 sm:px-4 font-medium">Rule</th>
+                <th scope="col" className="px-3 py-3 sm:px-4 font-medium">App Store</th>
+                <th scope="col" className="px-3 py-3 sm:px-4 font-medium">Google Play</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DIFFERENCES.map(([rule, apple, google]) => (
+                <tr key={rule} className="border-t border-zinc-800/60 align-top">
+                  <th scope="row" className="px-3 py-3 sm:px-4 text-left font-medium text-zinc-200">{rule}</th>
+                  <td className="px-3 py-3 sm:px-4 text-zinc-400">{apple}</td>
+                  <td className="px-3 py-3 sm:px-4 text-zinc-400">{google}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 text-zinc-400 leading-relaxed">
+          Full rules and official sources:{" "}
+          <TextLink href="/app-store-connect-pricing">App Store Connect pricing</TextLink>,{" "}
+          <TextLink href="/subscription-pricing">App Store subscription pricing</TextLink>, and{" "}
+          <TextLink href="/google-play-bulk-pricing">Google Play pricing by country</TextLink>.
+        </p>
+      </section>
+
+      <section className="mb-12">
+        <h2 className="text-2xl font-bold mb-4">Your keys stay in your browser</h2>
         <p className="text-zinc-400 leading-relaxed">
-          Your App Store Connect .p8 and your Google service-account key are
-          both imported as non-extractable browser keys. Their raw key material
-          is not exportable after import; they sign short-lived tokens locally.
-          Store credentials are not uploaded to StoreOps.
+          Your App Store Connect .p8 key and your Google service account key are both stored in
+          your browser as non-exportable keys. They sign short-lived access tokens there and are
+          not uploaded to StoreOps.
         </p>
       </section>
 
@@ -124,25 +146,25 @@ export default function CrossPlatformPricingPage() {
       </section>
 
       <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-6 text-center">
-        <p className="font-semibold text-lg mb-2">Both stores. One workflow.</p>
+        <p className="font-semibold text-lg mb-2">Compare your prices in both stores</p>
         <p className="text-sm text-zinc-400 mb-5">
-          Free to connect and preview on both platforms.
+          Connecting and previewing are free with a StoreOps account.
         </p>
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           <Link
             href="/connect"
             className="inline-block rounded-md bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition"
           >
-            Connect App Store →
+            Connect App Store Connect
           </Link>
           <Link
             href="/play"
             className="inline-block rounded-md border border-emerald-800 px-6 py-2.5 text-sm font-semibold text-emerald-400 hover:border-emerald-500 transition"
           >
-            Connect Google Play →
+            Connect Google Play
           </Link>
         </div>
       </div>
-    </main>
+    </PublicPageFrame>
   );
 }

@@ -97,6 +97,14 @@ h1, h2, h3 { text-wrap: balance; scroll-margin-top: 1rem; }
 .animate-fade-up {
   animation: fade-up 0.4s ease-out both;
 }
+/* hero text: same rise, but never hidden, so the main content paints at once */
+@keyframes hero-rise {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+.animate-hero-rise {
+  animation: hero-rise 0.4s ease-out both;
+}
 
 /* modal scale-in — used by Paywall + future dialogs */
 @keyframes modal-in {
@@ -248,6 +256,7 @@ h1, h2, h3 { text-wrap: balance; scroll-margin-top: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
+  .animate-hero-rise,
   .price-command-row,
   .workflow-state,
   .workflow-state::before,

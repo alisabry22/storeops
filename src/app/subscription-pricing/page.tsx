@@ -1,19 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { PublicPageFrame, TextLink } from "@/components/PublicPageFrame";
+import { pageMetadata } from "@/lib/public-pages";
 
-export const metadata: Metadata = {
-  title: "Bulk Subscription Prices — Reprice All 175 Territories Without Breaking Subscribers",
-  description:
-    "Change App Store subscription prices across all 175 territories with strict CSV import, subscriber-impact controls, and corrective-change snapshots.",
-  alternates: { canonical: `${SITE_URL}/subscription-pricing` },
-  openGraph: {
-    title: "Bulk Subscription Prices — Reprice All 175 Territories Without Breaking Subscribers",
-    description:
-      "Change App Store subscription prices across all 175 territories at once. Existing subscribers are always protected.",
-    url: `${SITE_URL}/subscription-pricing`,
-  },
-};
+const PATH = "/subscription-pricing";
+
+export const metadata = pageMetadata(PATH);
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -24,7 +15,7 @@ const faqSchema = {
       name: "Can I change App Store subscription prices in bulk?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes. StoreOps uses the App Store Connect API to update subscription prices across all 175 territories. Start from current localized prices, generate a bounded policy preview or import a strict CSV, then review before applying.",
+        text: "Yes. App Store Connect fills in comparable prices for all 175 countries and regions from one price, and you can edit the ones you want to change. StoreOps does the same through the API, with a pricing goal or CSV per country, a change limit, and a backup first.",
       },
     },
     {
@@ -32,7 +23,7 @@ const faqSchema = {
       name: "Will changing subscription prices cancel existing subscribers?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No subscription is cancelled by a price change. For eligible increases, StoreOps lets you request that Apple preserve existing prices. Decreases lower renewal prices for existing subscribers, which StoreOps highlights before apply.",
+        text: "A decrease never does: subscribers renew at the lower price. For an increase, you can keep the old price for current subscribers. If you raise it for them, Apple either notifies them or asks for consent, and a subscription that needs consent expires if the subscriber does not agree.",
       },
     },
     {
@@ -40,7 +31,7 @@ const faqSchema = {
       name: "What happens if I schedule a subscription price change?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "When a current price already exists for a territory, StoreOps automatically schedules the new price for the next day. Apple requires this — you cannot replace a current price with immediate effect, only schedule a future change.",
+        text: "Apple keeps one scheduled change per country at a time, so a second one replaces the first. When a country already has a live price, StoreOps cancels any pending change there and schedules yours for the next day, or the earliest date Apple accepts.",
       },
     },
   ],
@@ -48,76 +39,81 @@ const faqSchema = {
 
 export default function SubscriptionPricingPage() {
   return (
-    <main id="main-content" className="max-w-3xl mx-auto px-6 py-16">
+    <PublicPageFrame path={PATH}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <Link href="/" className="text-sm text-emerald-400 hover:text-emerald-300 mb-8 inline-block">
-        ← StoreOps
-      </Link>
-
       <h1 className="text-4xl font-bold tracking-tight leading-tight mb-4">
-        Bulk Subscription Prices
+        App Store subscription pricing by country
       </h1>
       <p className="text-lg text-zinc-400 leading-relaxed mb-10">
-        Repricing a subscription across 175 territories is the most nerve-wracking job in App
-        Store Connect. StoreOps makes the price and subscriber impact explicit before you apply.
+        You can set a subscription price for each of the App Store&apos;s 175 countries and
+        regions. The hard part is what happens to people who already subscribe. Increases can
+        leave them on their old price. Decreases always reach them.
       </p>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Why subscription repricing is so painful</h2>
-        <p className="text-zinc-400 leading-relaxed mb-4">
-          App Store subscriptions have no bulk pricing interface. Each territory requires a
-          separate price change. Each change can be scheduled or immediate, but you have to
-          decide per-territory. At 175 storefronts, that is 175 individual decisions, clicks,
-          and saves.
-        </p>
-        <p className="text-zinc-400 leading-relaxed mb-4">
-          Apple&apos;s rules make it more complex: you cannot delete a current price, only schedule
-          a replacement. For eligible increases, you choose whether to request preservation for
-          existing subscribers; decreases lower existing renewal prices. Get it wrong and you risk a 409 error mid-update,
-          leaving prices inconsistent across markets.
-        </p>
-        <p className="text-zinc-400 leading-relaxed">
-          StoreOps handles scheduling, rate-limiting, retries, and a corrective-change snapshot
-          so you can reprice confidently in minutes.
+        <h2 className="text-2xl font-bold mb-4">What happens to current subscribers</h2>
+        <div className="space-y-4 mb-4">
+          <div className="rounded-lg border border-zinc-800 p-5">
+            <h3 className="font-semibold text-zinc-200 mb-2">When you raise the price</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              You choose: keep the old price for people who already subscribe, or apply the new one
+              to them. If you apply it, Apple notifies them. It asks for consent when the increase
+              is over 50% and above about $5 per period ($50 per year for annual plans), when they
+              had another increase in the past 12 months, or when their region requires it.
+            </p>
+          </div>
+          <div className="rounded-lg border border-zinc-800 p-5">
+            <h3 className="font-semibold text-zinc-200 mb-2">When you lower the price</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              Everyone renews at the lower price. Apple gives no option to keep the higher price
+              for current subscribers.
+            </p>
+          </div>
+          <div className="rounded-lg border border-zinc-800 p-5">
+            <h3 className="font-semibold text-zinc-200 mb-2">If you change your mind</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              You can cancel most changes while they are still scheduled. Once a change takes
+              effect it cannot be reversed. You can only schedule another one.
+            </p>
+          </div>
+        </div>
+        <p className="text-sm text-zinc-400">
+          Source:{" "}
+          <TextLink href="https://developer.apple.com/help/app-store-connect/manage-subscriptions/manage-pricing-for-auto-renewable-subscriptions/">
+            Manage pricing for auto-renewable subscriptions
+          </TextLink>
+          , App Store Connect Help. Google works differently: see{" "}
+          <TextLink href="/google-play-bulk-pricing">Google Play pricing by country</TextLink>.
         </p>
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Existing-subscriber impact is explicit</h2>
-        <p className="text-zinc-400 leading-relaxed">
-          Apple treats increases and decreases differently. StoreOps exposes the preservation
-          choice for eligible increases, warns that decreases affect renewals, and requires an
-          acknowledgement for decreases or unusually large movements.
-        </p>
-      </section>
-
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-6">How it works</h2>
+        <h2 className="text-2xl font-bold mb-6">How to change prices with StoreOps</h2>
         <div className="space-y-5">
           {[
             {
               title: "Select your subscription",
-              body: "StoreOps loads all your subscription groups and products. Pick one — monthly, annual, or any tier — and see the current prices for every territory at a glance.",
+              body: "StoreOps loads all your subscription groups and products. Pick one, or open a monthly and yearly plan together, and see the current price in each country.",
             },
             {
-              title: "Generate a bounded policy preview",
-              body: "Start from your current localized prices and choose a conservative policy with a maximum movement per territory. StoreOps does not ask an AI to invent production prices.",
+              title: "Set the new prices",
+              body: "Start from a US price or your current prices, choose a pricing goal, and limit how far each country can move. You can also import a CSV.",
             },
             {
-              title: "Preview the diff",
-              body: "Import a strict CSV or use the policy preview. See exactly what changes before anything touches Apple. Prices snap automatically to valid Apple subscription tiers.",
+              title: "Review every country",
+              body: "See current and new prices before anything goes to Apple. Each price moves to the nearest price point Apple allows, and decreases that affect current subscribers are marked.",
             },
             {
-              title: "Apply — StoreOps handles the scheduling",
-              body: "For each territory, StoreOps cancels any existing future scheduled change, then posts your new price — immediate if no current price exists, scheduled for tomorrow if one does. Automatic retry on rate limits.",
+              title: "Apply on a schedule Apple accepts",
+              body: "For each country, StoreOps cancels a pending change, then sends your new price: right away if the country has no price yet, or scheduled for the next day if it does.",
             },
             {
-              title: "Schedule a corrective change if needed",
-              body: "Save a snapshot before applying. It can schedule a corrective price change later, but cannot undo an effective subscription decrease retroactively.",
+              title: "Keep a backup",
+              body: "StoreOps saves your old prices first. You can use that backup to schedule them again later, but it cannot undo a renewal that already happened.",
             },
           ].map((s, i) => (
             <div key={s.title} className="flex gap-5">
@@ -133,6 +129,11 @@ export default function SubscriptionPricingPage() {
         </div>
       </section>
 
+      <p className="mb-12 text-zinc-400 leading-relaxed">
+        Changing the app price or a one-time purchase instead? Start with{" "}
+        <TextLink href="/app-store-connect-pricing">App Store Connect pricing</TextLink>.
+      </p>
+
       <section className="mb-12">
         <h2 className="text-2xl font-bold mb-6">Frequently asked questions</h2>
         <div className="space-y-6">
@@ -146,17 +147,17 @@ export default function SubscriptionPricingPage() {
       </section>
 
       <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-6 text-center">
-        <p className="font-semibold text-lg mb-2">Reprice subscriptions in minutes</p>
+        <p className="font-semibold text-lg mb-2">See your subscription prices by country</p>
         <p className="text-sm text-zinc-400 mb-5">
-          Free to connect and preview. No account required — just your App Store Connect key.
+          Connecting and previewing are free with a StoreOps account.
         </p>
         <Link
           href="/connect"
           className="inline-block rounded-md bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition"
         >
-          Try StoreOps free →
+          Connect App Store Connect
         </Link>
       </div>
-    </main>
+    </PublicPageFrame>
   );
 }

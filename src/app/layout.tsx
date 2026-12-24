@@ -42,7 +42,8 @@ export const metadata: Metadata = {
     "monthly yearly subscription pricing",
     "app store google play pricing sync",
   ],
-  alternates: { canonical: "/" },
+  // No default canonical: an inherited one told Google that every page
+  // without its own was a copy of the homepage.
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -50,36 +51,9 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-  },
+  // Title and description fall back to each page's openGraph values.
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: SITE_NAME,
-  applicationCategory: "DeveloperApplication",
-  operatingSystem: "Web",
-  description: SITE_DESCRIPTION,
-  url: SITE_URL,
-  offers: [
-    {
-      "@type": "Offer",
-      name: "Free",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    {
-      "@type": "Offer",
-      name: "Pro",
-      price: (process.env.NEXT_PUBLIC_YEARLY_PRICE ?? "$49.99").replace(/[^0-9.]/g, ""),
-      priceCurrency: "USD",
-    },
-  ],
 };
 
 export default function RootLayout({
@@ -94,10 +68,6 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-zinc-950 text-zinc-100" suppressHydrationWarning>
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-emerald-800 focus:px-4 focus:py-3 focus:text-white">Skip to content</a>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
         <KeyMigrator />
         {clerkEnabled && <AccountSync />}
         {children}

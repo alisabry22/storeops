@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SHARE_IMAGES, SITE_URL } from "@/lib/site";
+
+const DESCRIPTION =
+  "The terms for using StoreOps: accounts, store credentials, plans, billing and refunds, warranty limits, and how to contact us.";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Terms of service for StoreOps.",
+  description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/terms` },
-  robots: { index: true, follow: true },
+  openGraph: { title: "Terms of Service", description: DESCRIPTION, url: `${SITE_URL}/terms`, images: SHARE_IMAGES },
 };
 
 const LAST_UPDATED = "July 11, 2026";
 
 export default function TermsPage() {
   return (
-    <main id="main-content" className="max-w-2xl mx-auto px-6 py-14">
+    <>
+    <main id="main-content" className="w-full max-w-2xl mx-auto px-6 py-14">
       <Link
         href="/"
         className="text-sm text-emerald-400 hover:text-emerald-300 mb-8 inline-block"
@@ -109,5 +114,7 @@ export default function TermsPage() {
         </section>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

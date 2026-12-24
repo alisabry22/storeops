@@ -1,41 +1,36 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { PublicPageFrame, TextLink } from "@/components/PublicPageFrame";
+import { pageMetadata } from "@/lib/public-pages";
 
-export const metadata: Metadata = {
-  title: "App Store Connect CSV Import — Import Prices from a Spreadsheet",
-  description:
-    "Import App Store pricing from a CSV file. Paste AI-generated prices, upload a spreadsheet, or edit directly — StoreOps snaps every value to a valid Apple tier and previews the diff before applying.",
-  alternates: { canonical: `${SITE_URL}/csv-import` },
-  openGraph: {
-    title: "App Store Connect CSV Import — Import Prices from a Spreadsheet",
-    description:
-      "Import App Store prices from CSV. AI-ready format, automatic price snapping, diff preview before apply.",
-    url: `${SITE_URL}/csv-import`,
-  },
-};
+const PATH = "/csv-import";
+
+export const metadata = pageMetadata(PATH);
+
+const FORMAT_RULES = [
+  "The header row is required. The first column must be territory (region also works), and there must be a price column.",
+  "The currency column is optional. Include it so you can spot a price in the wrong currency.",
+  "App Store files use three-letter country codes (USA, EGY, DEU). Google Play files use two-letter codes (US, EG, DE).",
+  "Commas, semicolons, and tabs all work as separators.",
+  "Write prices as plain numbers, such as 4.99. Rows with currency symbols or thousands separators are skipped with a warning.",
+  "Leave a country out to keep its current price. For the App Store download price, also keep “Keep existing manual prices not in the sheet” ticked.",
+];
 
 export default function CsvImportPage() {
   return (
-    <main id="main-content" className="max-w-3xl mx-auto px-6 py-16">
-      <Link href="/" className="text-sm text-emerald-400 hover:text-emerald-300 mb-8 inline-block">
-        ← StoreOps
-      </Link>
-
+    <PublicPageFrame path={PATH}>
       <h1 className="text-4xl font-bold tracking-tight leading-tight mb-4">
-        App Store Connect CSV Import
+        Import App Store and Google Play prices from CSV
       </h1>
       <p className="text-lg text-zinc-400 leading-relaxed mb-10">
-        The fastest way to reprice your app across all 175 territories: export your current
-        prices, edit in a spreadsheet or AI tool, import back. StoreOps handles the
-        rest.
+        Download your current country prices, edit them in a spreadsheet, and import them back.
+        StoreOps checks each price against the store&apos;s rules and shows you every change before
+        anything is sent.
       </p>
 
       <section className="mb-12">
         <h2 className="text-2xl font-bold mb-4">The CSV format</h2>
         <p className="text-zinc-400 leading-relaxed mb-4">
-          StoreOps accepts a simple three-column CSV. The format is intentionally loose —
-          AI tools, Google Sheets, and Excel all produce compatible output:
+          One row per country, with a header row. This is an App Store example:
         </p>
         <pre className="rounded-lg bg-zinc-900 border border-zinc-800 px-5 py-4 text-sm font-mono text-zinc-300 overflow-x-auto">
 {`territory,currency,price
@@ -46,71 +41,71 @@ GBR,GBP,3.99
 JPN,JPY,750`}
         </pre>
         <ul className="mt-4 space-y-2 text-sm text-zinc-400">
-          <li className="flex gap-2"><span className="text-emerald-400">▸</span> First column: 3-letter ISO territory code (USA, EGY, DEU, GBR…)</li>
-          <li className="flex gap-2"><span className="text-emerald-400">▸</span> Header row is auto-detected and skipped</li>
-          <li className="flex gap-2"><span className="text-emerald-400">▸</span> Tabs, semicolons, and commas all work as delimiters</li>
-          <li className="flex gap-2"><span className="text-emerald-400">▸</span> Omit territories to keep their current price unchanged</li>
+          {FORMAT_RULES.map((rule) => (
+            <li key={rule} className="flex gap-2"><span aria-hidden="true" className="text-emerald-400">▸</span> <span>{rule}</span></li>
+          ))}
         </ul>
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Automatic price snapping</h2>
+        <h2 className="text-2xl font-bold mb-4">How prices are checked</h2>
         <p className="text-zinc-400 leading-relaxed mb-4">
-          Apple only allows specific price points per territory — you can&apos;t set an arbitrary
-          number. StoreOps fetches all valid price points for every territory (up to 8,000 per
-          request via Apple&apos;s bulk endpoint) and automatically snaps each requested price to
-          the nearest valid tier.
+          <strong className="text-zinc-200">App Store:</strong> Apple only accepts its own price
+          points. If your price is not one of them, StoreOps picks the nearest one and shows it in
+          the preview.
         </p>
         <p className="text-zinc-400 leading-relaxed">
-          If you request $4.79 in the US and Apple&apos;s tiers only have $4.99 and $4.49,
-          StoreOps picks $4.99 and flags it in the preview. You always see exactly what will
-          be set before anything is sent to Apple.
+          <strong className="text-zinc-200">Google Play:</strong>{" "}
+          any price works if it fits the
+          country&apos;s range and local format. If Google asks for a rounded price, StoreOps uses
+          the nearest one Google accepts and warns you. If a price is outside the range, StoreOps
+          stops and tells you which row to fix. See the{" "}
+          <TextLink href="/google-play-bulk-pricing">minimum and maximum Google Play prices</TextLink>.
         </p>
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">The controlled pricing workflow</h2>
-        <p className="text-zinc-400 leading-relaxed mb-4">
-          StoreOps includes a built-in AI prompt you can copy and paste into ChatGPT or Claude.
-          The prompt includes your current prices and asks for purchasing power parity
-          adjustments — so your app is fairly priced in every market.
+        <h2 className="text-2xl font-bold mb-4">Import a price sheet step by step</h2>
+        <ol className="space-y-3 text-zinc-400 leading-relaxed list-decimal pl-5">
+          <li>Open a product and download its current prices.</li>
+          <li>Edit the price column in Excel, Google Sheets, or any text editor.</li>
+          <li>Upload the file or paste its contents, then preview the changes.</li>
+          <li>Compare current and new prices for every country, then apply. StoreOps backs up the old prices first.</li>
+        </ol>
+        <p className="mt-4 text-zinc-400 leading-relaxed">
+          Do not want to edit a spreadsheet? StoreOps can also work out country prices from a
+          pricing goal. See <TextLink href="/app-store-connect-pricing">App Store Connect pricing</TextLink>.
         </p>
-        <div className="rounded-lg bg-zinc-900 border border-zinc-800 px-5 py-4 text-sm text-zinc-400 space-y-3">
-          <p><span className="text-emerald-400 font-mono">Step 1</span> — Click &ldquo;Export current CSV&rdquo; to get your 175 territories</p>
-          <p><span className="text-emerald-400 font-mono">Step 2</span> — Click &ldquo;Copy AI prompt + my prices&rdquo; — it builds the full prompt automatically</p>
-          <p><span className="text-emerald-400 font-mono">Step 3</span> — Paste into ChatGPT or Claude, get back a repriced CSV in seconds</p>
-          <p><span className="text-emerald-400 font-mono">Step 4</span> — Paste the result back into StoreOps, review the diff, apply</p>
-        </div>
       </section>
 
       <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-4">Supported import types</h2>
+        <h2 className="text-2xl font-bold mb-4">What you can import prices for</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {[
-            { label: "App pricing", note: "All 175 territories, app price tiers" },
-            { label: "Subscription pricing", note: "Per subscription, per territory" },
-            { label: "IAP pricing", note: "Non-consumables, consumables, lifetime" },
+            { label: "App download price", note: "App Store only" },
+            { label: "Subscriptions", note: "App Store plans and Google Play base plans" },
+            { label: "One-time products", note: "App Store in-app purchases and Google Play one-time products" },
           ].map((t) => (
             <div key={t.label} className="rounded-lg border border-zinc-800 p-4">
               <p className="font-semibold text-zinc-200 mb-1">{t.label}</p>
-              <p className="text-xs text-zinc-500">{t.note}</p>
+              <p className="text-sm text-zinc-400">{t.note}</p>
             </div>
           ))}
         </div>
       </section>
 
       <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-6 text-center">
-        <p className="font-semibold text-lg mb-2">Import your first price sheet in minutes</p>
+        <p className="font-semibold text-lg mb-2">Import your first price sheet</p>
         <p className="text-sm text-zinc-400 mb-5">
-          Free to connect and preview. No account required.
+          Connecting and previewing are free with a StoreOps account.
         </p>
         <Link
           href="/connect"
           className="inline-block rounded-md bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition"
         >
-          Try StoreOps free →
+          Connect a store
         </Link>
       </div>
-    </main>
+    </PublicPageFrame>
   );
 }

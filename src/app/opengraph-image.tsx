@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt =
-  "StoreOps — Reprice 175 countries without breaking live subscriptions. Verified global pricing and metadata for App Store Connect and Google Play.";
+  "StoreOps: App Store and Google Play pricing tool. Reprice 175 countries without surprising live subscribers.";
 
 /** Social share card (X, iMessage, Slack, LinkedIn). */
 export default function OgImage() {
@@ -87,8 +87,8 @@ export default function OgImage() {
               flexDirection: "column",
             }}
           >
-            <span>Reprice 175 countries.</span>
-            <span style={{ color: "#34d399" }}>Never break live subscriptions.</span>
+            <span>App Store and Google Play</span>
+            <span style={{ color: "#34d399" }}>pricing tool.</span>
           </div>
           <div
             style={{
@@ -98,7 +98,7 @@ export default function OgImage() {
               display: "flex",
             }}
           >
-            Both consoles have no diff preview, no safety cap, and no undo. StoreOps does.
+            Reprice 175 countries without surprising live subscribers.
           </div>
         </div>
 
